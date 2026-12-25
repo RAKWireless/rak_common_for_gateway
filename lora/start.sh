@@ -27,6 +27,7 @@ else
 fi
 
 # -------- RESET SEQUENCE --------
+# use pinctrl if it's available
 if command -v pinctrl &> /dev/null; then
     echo "[INFO] Using pinctrl for reset"
     PINCTRL_PREV=$(pinctrl get ${RESET_GPIO} | cut -f 2 -d':' | cut -f 1 -d'|')
