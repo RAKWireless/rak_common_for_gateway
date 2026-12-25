@@ -27,7 +27,20 @@ else
 fi
 
 # -------- RESET SEQUENCE --------
-if command -v gpioset &> /dev/null; then
+# use pinctrl if it's available
+if command -v pinctrl &> /dev/null; then
+    echo "[INFO] Using pinctrl for reset"
+    PINCTRL_PREV=$(pinctrl get ${RESET_GPIO} | cut -f 2 -d':' | cut -f 1 -d'|')
+    echo "[INFO] previous value: ${PINCTRL_PREV}"
+    pinctrl set ${RESET_GPIO} op dl
+    sleep 0.1
+    pinctrl set ${RESET_GPIO} dh
+    sleep 0.1
+    pinctrl set ${RESET_GPIO} dl
+    sleep 0.1
+    pinctrl set ${RESET_GPIO} ${PINCTRL_PREV}
+    sleep 0.1
+elif command -v gpioset &> /dev/null; then
     echo "[INFO] Using GPIOD (gpioset) for reset"
 
     gpioset ${GPIO_CHIP} ${RESET_GPIO}=0
