@@ -60,6 +60,24 @@ if [ -d global_conf ]; then
 	cp global_conf $INSTALL_DIR/packet_forwarder/lora_pkt_fwd/ -rf
 	cp global_conf/global_conf.eu_863_870.json $INSTALL_DIR/packet_forwarder/lora_pkt_fwd/global_conf.json
 	sed -i "s/^.*server_address.*$/\t\"server_address\": \"127.0.0.1\",/" $INSTALL_DIR/packet_forwarder/lora_pkt_fwd/global_conf.json
+	gps_tty_path=$(sed -rn "s/.*gps_tty_path\":.*\"(.*)\",/\1/p" $INSTALL_DIR/packet_forwarder/lora_pkt_fwd/global_conf.json)
+	if [ ! -f $gps_tty_path ]; then
+		# make sure this array ends with "MISSING"
+		possible_devices=("/dev/ttyAMA0" "/dev/serial0" "MISSING")
+		for device in "${possible_devices[@]}"; do
+			if [ -f $device ]; then
+				# if the device exists, update global_conf and break out of our loop
+				sed -i "s|$gps_tty_path|${device}|g" $INSTALL_DIR/packet_forwarder/lora_pkt_fwd/global_conf.json
+				break
+			fi
+		done
+		if [ $device -eq "MISSING" ]; then
+			# warn the user, we couldn't work it out
+			echo "WARNING: could not determine the gps device to use."
+			echo "You will need to determine it yourself, and edit \"gps_tty_path\" in $INSTALL_DIR/packet_forwarder/lora_pkt_fwd/global_conf.json"
+		fi
+
+	fi
 fi
 
 cp reset_lgw.sh $INSTALL_DIR/packet_forwarder/lora_pkt_fwd/reset_lgw.sh
